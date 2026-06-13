@@ -12,7 +12,6 @@ import { Copy, Send, Sparkles, Trash2, CheckCircle2, ChevronLeft, ChevronRight, 
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Badge } from '@/components/ui/badge';
 
 const DEAL_TYPES = ['Rent', 'Sale', 'Lease'] as const;
 const PROPERTY_TYPES = ['House', 'Room', 'Apartment', 'Shop/Office'] as const;
@@ -25,8 +24,6 @@ const AMENITIES_LIST = [
   'With Lift / Elevator', '6 Months Advance', '3 Months Advance'
 ];
 const TARGET_AUDIENCES = ['Boys', 'Girls', 'Families', 'Working Professionals', 'Office / Commercial Use', 'Stockroom / Storage'];
-
-type Step = 1 | 2 | 2.5 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export default function AdGenerator() {
   const [step, setStep] = useState<number>(1);
@@ -68,6 +65,19 @@ export default function AdGenerator() {
     } else {
       setStep((s) => s - 1);
     }
+  };
+
+  const skipStep = (fields: (keyof GenerateRealEstateAdInput)[]) => {
+    const updatedData = { ...formData };
+    fields.forEach(field => {
+      if (Array.isArray(updatedData[field])) {
+        (updatedData[field] as any) = [];
+      } else {
+        (updatedData[field] as any) = '';
+      }
+    });
+    setFormData(updatedData);
+    nextStep();
   };
 
   const handleGenerate = async () => {
@@ -229,9 +239,14 @@ export default function AdGenerator() {
               className="h-16 text-xl rounded-xl border-2 px-6"
               autoFocus
             />
-            <Button size="lg" className="w-full h-16 text-xl font-bold rounded-xl" onClick={nextStep} disabled={!formData.roadName}>
-              Next Step <ChevronRight className="ml-2" />
-            </Button>
+            <div className="space-y-3">
+              <Button size="lg" className="w-full h-16 text-xl font-bold rounded-xl" onClick={nextStep} disabled={!formData.roadName}>
+                Next Step <ChevronRight className="ml-2" />
+              </Button>
+              <Button variant="outline" size="lg" className="w-full h-14 text-lg font-bold rounded-xl border-2 text-primary" onClick={() => skipStep(['roadName'])}>
+                Skip this Question
+              </Button>
+            </div>
           </div>
         );
       case 5:
@@ -300,9 +315,14 @@ export default function AdGenerator() {
                 />
               </div>
             </div>
-            <Button size="lg" className="w-full h-16 text-xl font-bold rounded-xl" onClick={nextStep} disabled={!formData.price || !formData.agentFee}>
-              Next Step <ChevronRight className="ml-2" />
-            </Button>
+            <div className="space-y-3">
+              <Button size="lg" className="w-full h-16 text-xl font-bold rounded-xl" onClick={nextStep} disabled={!formData.price && !formData.agentFee}>
+                Next Step <ChevronRight className="ml-2" />
+              </Button>
+              <Button variant="outline" size="lg" className="w-full h-14 text-lg font-bold rounded-xl border-2 text-primary" onClick={() => skipStep(['price', 'agentFee'])}>
+                Skip this Question
+              </Button>
+            </div>
           </div>
         );
       case 7:
@@ -348,7 +368,7 @@ export default function AdGenerator() {
                 </div>
               ))}
             </div>
-            <Button size="lg" className="w-full h-16 text-xl font-bold rounded-xl" onClick={nextStep} disabled={formData.targetAudience.length === 0}>
+            <Button size="lg" className="w-full h-16 text-xl font-bold rounded-xl" onClick={nextStep}>
               Next Step <ChevronRight className="ml-2" />
             </Button>
           </div>
