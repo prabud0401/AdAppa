@@ -52,14 +52,13 @@ EXACT FORMATTING RULES:
    - **Rooms/Washrooms:** 📌 {{rooms}} Bedrooms | {{washrooms}} Washrooms
    - **Amenities:** List each selected amenity with a "📌" prefix. 
      - If an amenity mentions "Advance", format it as "📌 {Amenity Name} required".
+   - **Extra Details:** {{#if extraDetails}}📌 {{{extraDetails}}}{{/if}}
 
 3. **Price:** {{#if price}}Monthly {{{price}}}{{{priceUnit}}}{{/if}}
 
-4. **Agent Fee:** {{#if agentFee}}{{{agentFee}}} agent fee applicable{{/if}}
+4. **Agent Fee:** {{#if agentFee}}📌 {{{agentFee}}} agent fee applicable{{/if}}
 
 5. **Contact:** End with a "More details 👇" section followed by the phone number "0764639100".
-
-6. **Extra Details:** {{#if extraDetails}}{{{extraDetails}}}{{/if}}
 
 DATA PROVIDED:
 - Deal Type: {{{dealType}}}

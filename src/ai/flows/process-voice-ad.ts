@@ -36,14 +36,21 @@ EXTRACT AND STRUCTURE:
 Extract key details: Deal Type (Rent/Sale/Lease), Property Type, Location, Street/Landmark, Rooms, Washrooms, Price, Amenities, and Target Audience.
 
 CRITICAL FORMATTING RULES:
-1. **Title:** ALL CAPS with a red pin emoji. e.g., "ROOM FOR BOYS RENT IN WELLAWATTE 📍".
+1. **Title:** ALL CAPS with a red pin emoji. e.g., "ROOM FOR BOYS RENT IN WELLAWATTE 📍" or "HOUSE FOR SALE IN DEHIWALA 📍". 
+   - Ensure the title includes the target audience if mentioned.
+   
 2. **Features:** Use the "📌" emoji for each distinct detail.
-   - If a street/landmark is mentioned, give it its own "📌" line.
-   - Combine rooms and washrooms on one "📌" line.
-3. **Price:** Format cleanly, e.g., "Monthly 35,000/=" or "65 Lakh".
-4. **Agent Fee:** If mentioned, add a line "1/2 Month agent fee applicable" (or whatever was specified).
-5. **Contact:** ALWAYS append "More details 👇" followed by the phone number "0764639100".
-6. **Omissions:** If a parameter is completely missing from the voice note, OMIT that line entirely. DO NOT hallucinate or leave placeholders.
+   - If a street or specific landmark is mentioned, format it as its own distinct line: "📌 {Street/Landmark}".
+   - Combine rooms and washrooms on one "📌" line: "📌 {Rooms} Bedrooms | {Washrooms} Washrooms".
+   - Each amenity or extra detail (like advance payment) gets its own "📌" line.
+
+3. **Price:** Format cleanly on its own line, e.g., "Monthly 35,000/=" or "65 Lakh".
+
+4. **Agent Fee:** If mentioned, add a line "📌 {Fee} agent fee applicable".
+
+5. **Contact:** ALWAYS append a "More details 👇" section followed by the phone number "0764639100".
+
+6. **OMISSION RULE:** If a piece of data is completely missing from the voice note, DO NOT include that line or bullet point at all. No placeholders, no blank lines.
 
 Voice Note: {{media url=audioDataUri}}`,
 });
