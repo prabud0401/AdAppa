@@ -10,7 +10,7 @@ import {
   Copy, Send, Sparkles, Trash2, CheckCircle2, 
   Mic, Square, Play, RotateCcw, Loader2,
   ChevronRight, ChevronLeft, Building2, Home as HomeIcon, 
-  MapPin, Coins, Users, Check, X
+  MapPin, Coins, Users, Check, X, ClipboardList
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -216,42 +216,32 @@ export default function AdGenerator() {
   );
 
   return (
-    <div className="space-y-6 max-w-lg mx-auto">
+    <div className="space-y-4 max-w-lg mx-auto">
       {mode === 'idle' && (
-        <div className="space-y-6 animate-in fade-in zoom-in-95">
-          <Card className="p-6 border-2 border-primary/20 shadow-lg rounded-3xl space-y-4">
-            <div className="flex items-center space-x-3 text-primary mb-2">
-              <Mic className="w-6 h-6" />
-              <h3 className="text-xl font-bold">Option 1: Say it all with Voice 🎙️</h3>
-            </div>
-            <p className="text-muted-foreground">The easiest way for seniors. Just hold the button and tell us about your property.</p>
+        <div className="space-y-4 animate-in fade-in zoom-in-95">
+          <Card className="p-4 border-2 border-primary/20 shadow-lg rounded-3xl">
             <Button 
-              className="w-full h-20 rounded-2xl bg-primary hover:bg-primary/90 text-xl font-black shadow-xl flex items-center justify-center space-x-3 transition-transform active:scale-95"
+              className="w-full h-24 rounded-2xl bg-primary hover:bg-primary/90 text-2xl font-black shadow-xl flex items-center justify-center space-x-3 transition-transform active:scale-95"
               onClick={startRecording}
             >
-              <Mic className="w-8 h-8" />
+              <Mic className="w-10 h-10" />
               <span>Tap to Record Details</span>
             </Button>
           </Card>
 
-          <div className="relative flex items-center py-2">
+          <div className="relative flex items-center py-1">
             <div className="flex-grow border-t border-muted"></div>
             <span className="flex-shrink mx-4 text-muted-foreground font-black uppercase text-sm tracking-widest">OR</span>
             <div className="flex-grow border-t border-muted"></div>
           </div>
 
-          <Card className="p-6 border-2 border-accent/20 shadow-lg rounded-3xl space-y-4">
-            <div className="flex items-center space-x-3 text-accent mb-2">
-              <CheckCircle2 className="w-6 h-6" />
-              <h3 className="text-xl font-bold">Option 2: Tap to Answer Questions 📋</h3>
-            </div>
-            <p className="text-muted-foreground">Follow a simple step-by-step form to build your professional ad.</p>
+          <Card className="p-4 border-2 border-accent/20 shadow-lg rounded-3xl">
             <Button 
               variant="outline"
-              className="w-full h-20 rounded-2xl border-4 border-accent text-accent hover:bg-accent hover:text-white text-xl font-black shadow-xl flex items-center justify-center space-x-3 transition-transform active:scale-95"
+              className="w-full h-24 rounded-2xl border-4 border-accent text-accent hover:bg-accent hover:text-white text-2xl font-black shadow-xl flex items-center justify-center space-x-3 transition-transform active:scale-95"
               onClick={() => { resetAll(); setMode('wizard'); }}
             >
-              <ChevronRight className="w-8 h-8" />
+              <ClipboardList className="w-10 h-10" />
               <span>Start Question Form</span>
             </Button>
           </Card>
