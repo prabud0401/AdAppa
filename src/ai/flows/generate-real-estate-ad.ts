@@ -1,21 +1,23 @@
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow for generating structured, professional real estate ads
- * for WhatsApp from raw property details and a property type using AI.
- *
- * - generateRealEstateAd - A function that handles the ad generation process.
- * - GenerateRealEstateAdInput - The input type for the generateRealEstateAd function.
- * - GenerateRealEstateAdOutput - The return type for the generateRealEstateAd function.
+ * @fileOverview This file defines a Genkit flow for generating structured real estate ads
+ * from specific property details provided via a step-by-step wizard.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const PropertyTypeSchema = z.enum(['Standard', 'Commercial', 'Single Room', 'Urgent']);
-
 const GenerateRealEstateAdInputSchema = z.object({
-  propertyDetails: z.string().describe('Raw, unstructured property details entered by the agent.'),
-  propertyType: PropertyTypeSchema.describe('The type of property being advertised.'),
+  dealType: z.enum(['Rent', 'Sale', 'Lease']),
+  propertyType: z.enum(['House', 'Room', 'Apartment', 'Shop/Office']),
+  location: z.enum(['Wellawatte', 'Dehiwala', 'Bambalapitiya', 'Mount Lavinia', 'Ratmalana']),
+  roadName: z.string().describe('Road name or landmark.'),
+  rooms: z.number().describe('Number of bedrooms.'),
+  washrooms: z.number().describe('Number of washrooms.'),
+  price: z.string().describe('Pricing details.'),
+  agentFee: z.string().describe('Agent fee details.'),
+  amenities: z.array(z.string()).describe('List of selected amenities.'),
+  extraDetails: z.string().optional().describe('Any extra details provided by the user.'),
 });
 export type GenerateRealEstateAdInput = z.infer<typeof GenerateRealEstateAdInputSchema>;
 
@@ -32,23 +34,29 @@ const prompt = ai.definePrompt({
   name: 'generateRealEstateAdPrompt',
   input: { schema: GenerateRealEstateAdInputSchema },
   output: { schema: GenerateRealEstateAdOutputSchema },
-  prompt: `You are a highly skilled real estate marketing assistant specializing in crafting professional and engaging WhatsApp ads. Your task is to transform raw property details into a structured, easy-to-read advertisement, specifically tailored for WhatsApp.
+  prompt: `You are a real estate marketing assistant. Your task is to compile structured property data into a professional WhatsApp ad.
 
-Follow these guidelines:
-- **Structure:** Use clear, concise paragraphs and bullet points if applicable.
-- **Formatting:** Use emojis judiciously to enhance readability and appeal. Bold important headers or key information using asterisks (e.g., *Price*, *Location*, *Features*).
-- **Tone:** Maintain a professional yet inviting tone.
-- **Adaptation:** Tailor the ad content and emphasis based on the 'Property Type'. For 'Urgent' properties, highlight the urgency and call to action more prominently.
+EXACT FORMATTING RULES:
+1. **Title:** ALL CAPS with a red pin emoji. Format: "{PROPERTY TYPE} FOR {DEAL TYPE} IN {LOCATION} 📍" (e.g., "ROOM FOR RENT IN WELLAWATTE 📍").
+2. **Features:** List features using the "📌" emoji for each bullet point. Include rooms, washrooms, road name/landmark, and all selected amenities.
+3. **Price:** A clean pricing row. Format: "Monthly {PRICE}" or "Price {PRICE}".
+4. **Agent Fee:** A row specifying the selected agent fee. Format: "{AGENT FEE} agent fee applicable".
+5. **Contact:** End with a "More details 👇" section followed by the phone number "0764639100".
+6. **Extra Details:** If extra details are provided, incorporate them naturally or add a section for them.
 
-Property Type: {{{propertyType}}}
+DATA PROVIDED:
+- Deal Type: {{{dealType}}}
+- Property Type: {{{propertyType}}}
+- Location: {{{location}}}
+- Road/Landmark: {{{roadName}}}
+- Rooms: {{{rooms}}}
+- Washrooms: {{{washrooms}}}
+- Price: {{{price}}}
+- Agent Fee: {{{agentFee}}}
+- Amenities: {{#each amenities}}{{{this}}}, {{/each}}
+- Extra Details: {{{extraDetails}}}
 
-Raw Property Details:
-"""
-{{{propertyDetails}}}
-"""
-
-Please provide only the formatted WhatsApp ad, ensuring it is ready to be copied and pasted directly.
-`,
+Please provide ONLY the final formatted text block.`,
 });
 
 const generateRealEstateAdFlow = ai.defineFlow(
