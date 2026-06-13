@@ -8,20 +8,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Copy, Send, Sparkles, Trash2, CheckCircle2, ChevronLeft, ChevronRight, Plus, Minus } from 'lucide-react';
+import { Copy, Send, Sparkles, Trash2, CheckCircle2, ChevronLeft, ChevronRight, Plus, Minus, User, Users } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Badge } from '@/components/ui/badge';
 
 const DEAL_TYPES = ['Rent', 'Sale', 'Lease'] as const;
 const PROPERTY_TYPES = ['House', 'Room', 'Apartment', 'Shop/Office'] as const;
+const OCCUPANCY_TYPES = ['Single Occupancy', 'Per Person Sharing', '2 Persons Sharing'] as const;
 const LOCATIONS = ['Wellawatte', 'Dehiwala', 'Bambalapitiya', 'Mount Lavinia', 'Ratmalana'] as const;
-const AMENITIES_LIST = ['AC', 'Utilities Included', 'Parking', 'Roller Gate', 'CCTV', 'Fully Tiled'];
+const PRICE_UNITS = ['/= Monthly', 'Lakh', 'Million'] as const;
+const AMENITIES_LIST = [
+  'AC', 'Utilities Included', 'Parking', 'Roller Gate', 'CCTV', 'Fully Tiled',
+  'Separate Entrance', 'Near Galle Road', 'Marine Drive Side', 'Beach Side',
+  'With Lift / Elevator', '6 Months Advance', '3 Months Advance'
+];
+const TARGET_AUDIENCES = ['Boys', 'Girls', 'Families', 'Working Professionals', 'Office / Commercial Use', 'Stockroom / Storage'];
 
-type Step = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type Step = 1 | 2 | 2.5 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 export default function AdGenerator() {
-  const [step, setStep] = useState<Step>(1);
+  const [step, setStep] = useState<number>(1);
   const [loading, setLoading] = useState(false);
   const [generatedAd, setGeneratedAd] = useState('');
   const { toast } = useToast();
@@ -29,22 +37,42 @@ export default function AdGenerator() {
   const [formData, setFormData] = useState<GenerateRealEstateAdInput>({
     dealType: 'Rent',
     propertyType: 'House',
+    occupancyType: undefined,
     location: 'Wellawatte',
     roadName: '',
     rooms: 1,
     washrooms: 1,
     price: '',
+    priceUnit: '/= Monthly',
     agentFee: '',
     amenities: [],
+    targetAudience: [],
     extraDetails: '',
   });
 
-  const nextStep = () => setStep((s) => (s + 1) as Step);
-  const prevStep = () => setStep((s) => (s - 1) as Step);
+  const nextStep = () => {
+    if (step === 2 && formData.propertyType === 'Room') {
+      setStep(2.5);
+    } else if (step === 2.5) {
+      setStep(3);
+    } else {
+      setStep((s) => s + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (step === 3 && formData.propertyType === 'Room') {
+      setStep(2.5);
+    } else if (step === 2.5) {
+      setStep(2);
+    } else {
+      setStep((s) => s - 1);
+    }
+  };
 
   const handleGenerate = async () => {
     setLoading(true);
-    setStep(9);
+    setStep(10);
     try {
       const result = await generateRealEstateAd(formData);
       setGeneratedAd(result.formattedAd);
@@ -54,7 +82,7 @@ export default function AdGenerator() {
         title: "Something went wrong",
         description: "Please try again later.",
       });
-      setStep(8);
+      setStep(9);
     } finally {
       setLoading(false);
     }
@@ -79,13 +107,16 @@ export default function AdGenerator() {
     setFormData({
       dealType: 'Rent',
       propertyType: 'House',
+      occupancyType: undefined,
       location: 'Wellawatte',
       roadName: '',
       rooms: 1,
       washrooms: 1,
       price: '',
+      priceUnit: '/= Monthly',
       agentFee: '',
       amenities: [],
+      targetAudience: [],
       extraDetails: '',
     });
   };
@@ -103,12 +134,21 @@ export default function AdGenerator() {
     }
   };
 
+  const toggleAudience = (audience: string) => {
+    const current = formData.targetAudience;
+    if (current.includes(audience)) {
+      updateField('targetAudience', current.filter(a => a !== audience));
+    } else {
+      updateField('targetAudience', [...current, audience]);
+    }
+  };
+
   const renderStep = () => {
     switch (step) {
       case 1:
         return (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
-            <h2 className="text-2xl font-bold text-accent text-center">Is this for Rent or Sale?</h2>
+            <h2 className="text-2xl font-bold text-accent text-center">Is this for Rent, Sale or Lease?</h2>
             <div className="grid grid-cols-1 gap-4">
               {DEAL_TYPES.map((type) => (
                 <Button
@@ -141,6 +181,24 @@ export default function AdGenerator() {
             </div>
           </div>
         );
+      case 2.5:
+        return (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
+            <h2 className="text-2xl font-bold text-accent text-center">Occupancy Type</h2>
+            <div className="grid grid-cols-1 gap-4">
+              {OCCUPANCY_TYPES.map((type) => (
+                <Button
+                  key={type}
+                  variant={formData.occupancyType === type ? 'default' : 'outline'}
+                  className={cn("h-20 text-xl font-bold rounded-2xl border-2 transition-all", formData.occupancyType === type && "scale-105 shadow-md")}
+                  onClick={() => { updateField('occupancyType', type); nextStep(); }}
+                >
+                  {type}
+                </Button>
+              ))}
+            </div>
+          </div>
+        );
       case 3:
         return (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
@@ -163,10 +221,11 @@ export default function AdGenerator() {
         return (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
             <h2 className="text-2xl font-bold text-accent text-center">Road Name or Landmark?</h2>
+            <p className="text-center text-muted-foreground -mt-4">Specify the street or a nearby building.</p>
             <Input
               value={formData.roadName}
               onChange={(e) => updateField('roadName', e.target.value)}
-              placeholder="e.g. Malwatha Road, Near Temple..."
+              placeholder="e.g. Malwatha Road, Near Nithyakalyani Jewellery..."
               className="h-16 text-xl rounded-xl border-2 px-6"
               autoFocus
             />
@@ -208,13 +267,28 @@ export default function AdGenerator() {
             <h2 className="text-2xl font-bold text-accent text-center">Price & Agent Fees</h2>
             <div className="space-y-4">
               <div>
-                <Label className="text-lg font-bold mb-2 block">Price (e.g. 50,000rs or 45 Lakh)</Label>
-                <Input
-                  value={formData.price}
-                  onChange={(e) => updateField('price', e.target.value)}
-                  placeholder="Enter price..."
-                  className="h-16 text-xl rounded-xl border-2 px-6"
-                />
+                <Label className="text-lg font-bold mb-2 block">Price</Label>
+                <div className="flex space-x-2">
+                  <Input
+                    value={formData.price}
+                    onChange={(e) => updateField('price', e.target.value)}
+                    placeholder="Enter amount..."
+                    className="h-16 text-xl rounded-xl border-2 px-6 flex-1"
+                  />
+                  <div className="flex flex-col space-y-1">
+                    {PRICE_UNITS.map(unit => (
+                      <Button
+                        key={unit}
+                        variant={formData.priceUnit === unit ? 'default' : 'outline'}
+                        size="sm"
+                        className="h-8 text-xs px-2"
+                        onClick={() => updateField('priceUnit', unit)}
+                      >
+                        {unit}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
               </div>
               <div>
                 <Label className="text-lg font-bold mb-2 block">Agent Fee (e.g. 1/2 Month or 3%)</Label>
@@ -235,7 +309,7 @@ export default function AdGenerator() {
         return (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
             <h2 className="text-2xl font-bold text-accent text-center">What's included?</h2>
-            <div className="grid grid-cols-1 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {AMENITIES_LIST.map((amenity) => (
                 <div
                   key={amenity}
@@ -246,7 +320,7 @@ export default function AdGenerator() {
                   )}
                 >
                   <Checkbox checked={formData.amenities.includes(amenity)} />
-                  <span className="text-xl font-medium">{amenity}</span>
+                  <span className="text-lg font-medium">{amenity}</span>
                 </div>
               ))}
             </div>
@@ -258,11 +332,35 @@ export default function AdGenerator() {
       case 8:
         return (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
+            <h2 className="text-2xl font-bold text-accent text-center">Who is this ideal for?</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {TARGET_AUDIENCES.map((audience) => (
+                <div
+                  key={audience}
+                  onClick={() => toggleAudience(audience)}
+                  className={cn(
+                    "flex items-center space-x-3 p-4 rounded-xl border-2 cursor-pointer transition-all",
+                    formData.targetAudience.includes(audience) ? "bg-primary/10 border-primary" : "bg-white border-slate-200"
+                  )}
+                >
+                  <Checkbox checked={formData.targetAudience.includes(audience)} />
+                  <span className="text-lg font-medium">{audience}</span>
+                </div>
+              ))}
+            </div>
+            <Button size="lg" className="w-full h-16 text-xl font-bold rounded-xl" onClick={nextStep} disabled={formData.targetAudience.length === 0}>
+              Next Step <ChevronRight className="ml-2" />
+            </Button>
+          </div>
+        );
+      case 9:
+        return (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
             <h2 className="text-2xl font-bold text-accent text-center">Any Extra Details? (Optional)</h2>
             <Textarea
               value={formData.extraDetails}
               onChange={(e) => updateField('extraDetails', e.target.value)}
-              placeholder="e.g. Suitable for boys, 6 months advance required..."
+              placeholder="e.g. High security, 24/7 water, 5 mins to station..."
               className="min-h-[150px] text-xl p-4 rounded-xl border-2"
             />
             <Button 
@@ -274,7 +372,7 @@ export default function AdGenerator() {
             </Button>
           </div>
         );
-      case 9:
+      case 10:
         return (
           <div className="space-y-6 animate-in zoom-in-95">
             <div className="text-center space-y-2">
@@ -329,12 +427,14 @@ export default function AdGenerator() {
             )}
           </div>
         );
+      default:
+        return null;
     }
   };
 
   return (
     <div className="relative">
-      {step > 1 && step < 9 && (
+      {step > 1 && step < 10 && (
         <Button
           variant="ghost"
           size="sm"
@@ -345,11 +445,11 @@ export default function AdGenerator() {
         </Button>
       )}
       
-      {step < 9 && (
+      {step < 10 && (
         <div className="mb-8 flex justify-between items-center bg-slate-100 h-2 rounded-full overflow-hidden">
           <div 
             className="h-full bg-primary transition-all duration-300" 
-            style={{ width: `${(step / 8) * 100}%` }}
+            style={{ width: `${(step / 9) * 100}%` }}
           />
         </div>
       )}
