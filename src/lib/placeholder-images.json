@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Professional real estate agent using mobile phone",
+      "imageUrl": "https://picsum.photos/seed/realestate/1200/800",
+      "imageHint": "real estate agent mobile"
+    }
+  ]
 }
